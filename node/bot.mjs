@@ -183,10 +183,10 @@ async function main() {
   const pass = async () => {
     const state = loadState(statePath);
     const now = Date.now();
-    const [account, posDoc] = await Promise.all([
-      api(base, apiKey, '/v1/account'),
-      api(base, apiKey, '/v1/positions'),
-    ]);
+    // Sequential on purpose: parallel GETs to api.predicted.gg from this
+    // VM intermittently die with a terminated socket.
+    const account = await api(base, apiKey, '/v1/account');
+    const posDoc = await api(base, apiKey, '/v1/positions');
     const equity = num(account?.equity ?? account?.balance);
     if (!equity || equity <= 0) throw new Error('account equity unavailable or non-positive');
     const positions = new Map();
